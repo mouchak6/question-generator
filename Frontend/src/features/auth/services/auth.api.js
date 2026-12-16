@@ -1,9 +1,8 @@
 import axios from "axios"
 
-
+const backendUrl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
-
+    baseURL: backendUrl,
     withCredentials: true
 })
 
