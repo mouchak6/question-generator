@@ -1,4 +1,4 @@
-const mongoose = require("mongoose")
+import mongoose from "mongoose"
 
 
 
@@ -13,5 +13,4 @@ async function connectToDB() {
         console.log(err)
     }
 }
-
-module.exports = connectToDB
+export { connectToDB }

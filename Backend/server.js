@@ -1,8 +1,9 @@
-require("dotenv").config()
-const app = require("./src/app")
-const connectToDB = require("./src/config/database")
+import dotenv from "dotenv"
+dotenv.config() 
+import {app} from "./src/app.js"
+import {connectToDB} from "./src/config/database.js"
+import dns from "dns"
 
-const dns = require("dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 connectToDB()

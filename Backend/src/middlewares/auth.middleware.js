@@ -1,5 +1,5 @@
-const jwt = require("jsonwebtoken")
-const tokenBlacklistModel = require("../models/blacklist.model")
+import jwt from "jsonwebtoken"
+import tokenBlacklistModel from "../models/blacklist.model.js"
 
 
 
@@ -38,6 +38,5 @@ async function authUser(req, res, next) {
     }
 
 }
+export  { authUser as authMiddleware }
 
-
-module.exports = { authUser }
