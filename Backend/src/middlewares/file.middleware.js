@@ -1,10 +1,21 @@
 import multer from "multer"
 
-
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 3 * 1024 * 1024 // 3MB
+        fileSize: 5 * 1024 * 1024 // 5MB
+    },
+    fileFilter: (_req, file, cb) => {
+        const isPdfMime = file.mimetype === "application/pdf"
+        const isPdfExt = file.originalname?.toLowerCase().endsWith(".pdf")
+
+        if (isPdfMime || isPdfExt) {
+            return cb(null, true)
+        }
+
+        const error = new Error("Only PDF files are supported.")
+        error.statusCode = 400
+        return cb(error, false)
     }
 })
 

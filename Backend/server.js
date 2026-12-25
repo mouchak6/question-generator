@@ -1,10 +1,16 @@
 import dotenv from "dotenv"
 dotenv.config() 
-import {app} from "./src/app.js"
-import {connectToDB} from "./src/config/database.js"
+import { app } from "./src/app.js"
+import { connectToDB } from "./src/config/database.js"
 import dns from "dns"
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+if (!process.env.RENDER) {
+    try {
+        dns.setServers(["8.8.8.8", "8.8.4.4"])
+    } catch {
+        // Ignore DNS override failures on restricted environments
+    }
+}
 
 connectToDB()
 
