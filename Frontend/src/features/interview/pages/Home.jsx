@@ -1,25 +1,55 @@
-import React, { useState, useRef } from "react"
+import React, { useEffect, useState, useRef } from "react"
 import "../style/home.scss"
 import { useInterview } from "../hooks/useInterview.js"
 import { useAuth } from "../../auth/hooks/useAuth.js"
+import { useToast } from "../../../components/toast.context.jsx"
 import { useNavigate } from "react-router"
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
+const GENERATION_STEPS = [
+    "Reading your resume",
+    "Analyzing job description",
+    "Generating tailored questions",
+    "Building your preparation roadmap"
+]
+
 const Home = () => {
-    const { loading, generateReport, reports } = useInterview()
+    const { loading, generating, generateReport, reports, deleteReport } = useInterview()
     const { user, handleLogout } = useAuth()
+    const toast = useToast()
+
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
     const [resumeFile, setResumeFile] = useState(null)
     const [isDragging, setIsDragging] = useState(false)
     const [error, setError] = useState("")
+    const [searchQuery, setSearchQuery] = useState("")
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+    const [deletingId, setDeletingId] = useState(null)
+    const [activeStep, setActiveStep] = useState(0)
     const resumeInputRef = useRef(null)
 
     const navigate = useNavigate()
 
+    useEffect(() => {
+        if (!generating) {
+            setActiveStep(0)
+            return
+        }
+
+        const interval = window.setInterval(() => {
+            setActiveStep((prev) =>
+                prev < GENERATION_STEPS.length - 1 ? prev + 1 : prev
+            )
+        }, 4000)
+
+        return () => window.clearInterval(interval)
+    }, [generating])
+
     const onLogoutClick = async () => {
         await handleLogout()
+        toast.info("Logged out successfully.")
         navigate("/login")
     }
 
@@ -28,17 +58,22 @@ const Home = () => {
 
         const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")
         if (!isPdf) {
-            setError("Only PDF files are supported.")
+            const msg = "Only PDF files are supported."
+            setError(msg)
+            toast.error(msg)
             return
         }
 
         if (file.size > MAX_FILE_SIZE_BYTES) {
-            setError("Resume PDF must be 5MB or smaller.")
+            const msg = "Resume PDF must be 5MB or smaller."
+            setError(msg)
+            toast.error(msg)
             return
         }
 
         setError("")
         setResumeFile(file)
+        toast.success(`Selected ${file.name}`)
     }
 
     const handleFileChange = (e) => {
@@ -92,16 +127,70 @@ const Home = () => {
         })
 
         if (result.success && result.interviewReport?._id) {
+            toast.success("Interview strategy generated!")
             navigate(`/interview/${result.interviewReport._id}`)
         } else {
-            setError(result.message || "Failed to generate interview plan. Please try again.")
+            const msg = result.message || "Failed to generate interview plan. Please try again."
+            setError(msg)
+            toast.error(msg)
         }
     }
 
-    if (loading) {
+    const handleConfirmDelete = async (e, id) => {
+        e.stopPropagation()
+        setDeletingId(id)
+        try {
+            const result = await deleteReport(id)
+            if (result.success) {
+                toast.success("Interview plan deleted.")
+            } else {
+                toast.error(result.message)
+            }
+        } finally {
+            setDeletingId(null)
+            setConfirmDeleteId(null)
+        }
+    }
+
+    const filteredReports = reports.filter((item) => {
+        if (!searchQuery.trim()) return true
+        return (item.title || "Untitled Position")
+            .toLowerCase()
+            .includes(searchQuery.trim().toLowerCase())
+    })
+
+    if (generating) {
+        return (
+            <main className="loading-screen generating-screen">
+                <div className="generating-card">
+                    <div className="spinner" aria-hidden="true" />
+                    <h1>Building your interview plan...</h1>
+                    <p className="loading-screen__hint">
+                        This usually takes 15–30 seconds. Please keep this tab open.
+                    </p>
+                    <ul className="gen-steps">
+                        {GENERATION_STEPS.map((label, idx) => {
+                            const status = idx < activeStep ? "done" : idx === activeStep ? "active" : "pending"
+                            return (
+                                <li key={label} className={`gen-step gen-step--${status}`}>
+                                    <span className="gen-step__icon" aria-hidden="true">
+                                        {status === "done" ? "✓" : status === "active" ? "●" : "○"}
+                                    </span>
+                                    <span>{label}</span>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                </div>
+            </main>
+        )
+    }
+
+    if (loading && reports.length === 0) {
         return (
             <main className="loading-screen">
-                <h1>Loading your interview plan...</h1>
+                <div className="spinner" aria-hidden="true" />
+                <h1>Loading your workspace...</h1>
             </main>
         )
     }
@@ -257,18 +346,87 @@ const Home = () => {
             {/* Recent Reports List */}
             {reports.length > 0 && (
                 <section className="recent-reports">
-                    <h2>My Recent Interview Plans</h2>
-                    <ul className="reports-list">
-                        {reports.map((report) => (
-                            <li key={report._id} className="report-item" onClick={() => navigate(`/interview/${report._id}`)}>
-                                <h3>{report.title || "Untitled Position"}</h3>
-                                <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
-                                <p className={`match-score ${report.matchScore >= 80 ? "score--high" : report.matchScore >= 60 ? "score--mid" : "score--low"}`}>
-                                    Match Score: {report.matchScore}%
-                                </p>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="recent-reports__header">
+                        <h2>My Recent Interview Plans</h2>
+                        <div className="reports-search">
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by role title..."
+                                aria-label="Search recent interview plans"
+                            />
+                        </div>
+                    </div>
+
+                    {filteredReports.length === 0 ? (
+                        <p className="reports-empty">
+                            No interview plans match "{searchQuery}".
+                        </p>
+                    ) : (
+                        <ul className="reports-list">
+                            {filteredReports.map((item) => {
+                                const isConfirming = confirmDeleteId === item._id
+                                const isDeleting = deletingId === item._id
+                                return (
+                                    <li
+                                        key={item._id}
+                                        className="report-item"
+                                        onClick={() => navigate(`/interview/${item._id}`)}
+                                    >
+                                        <div className="report-item__top">
+                                            <h3>{item.title || "Untitled Position"}</h3>
+                                            {isConfirming ? (
+                                                <div
+                                                    className="report-item__confirm"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        className="confirm-delete-btn"
+                                                        disabled={isDeleting}
+                                                        onClick={(e) => handleConfirmDelete(e, item._id)}
+                                                    >
+                                                        {isDeleting ? "..." : "Delete"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="cancel-delete-btn"
+                                                        disabled={isDeleting}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            setConfirmDeleteId(null)
+                                                        }}
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className="report-item__delete"
+                                                    title="Delete plan"
+                                                    aria-label={`Delete ${item.title || "interview plan"}`}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        setConfirmDeleteId(item._id)
+                                                    }}
+                                                >
+                                                    &times;
+                                                </button>
+                                            )}
+                                        </div>
+                                        <p className="report-meta">
+                                            Generated on {new Date(item.createdAt).toLocaleDateString()}
+                                        </p>
+                                        <p className={`match-score ${item.matchScore >= 80 ? "score--high" : item.matchScore >= 60 ? "score--mid" : "score--low"}`}>
+                                            Match Score: {item.matchScore}%
+                                        </p>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    )}
                 </section>
             )}
 

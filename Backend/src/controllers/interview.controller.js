@@ -144,9 +144,40 @@ async function generateResumePdfController(req, res) {
     }
 }
 
+/**
+ * @description Controller to delete an interview report belonging to logged in user.
+ */
+async function deleteInterviewReportController(req, res) {
+    try {
+        const { interviewId } = req.params
+
+        const deletedReport = await interviewReportModel.findOneAndDelete({
+            _id: interviewId,
+            user: req.user.id
+        })
+
+        if (!deletedReport) {
+            return res.status(404).json({
+                message: "Interview report not found."
+            })
+        }
+
+        return res.status(200).json({
+            message: "Interview report deleted successfully.",
+            deletedId: deletedReport._id
+        })
+    } catch (err) {
+        console.error("Delete Interview Report Error:", err)
+        return res.status(500).json({
+            message: "Failed to delete interview report."
+        })
+    }
+}
+
 export const interviewController = {
     generateInterViewReportController,
     getInterviewReportByIdController,
     getAllInterviewReportsController,
-    generateResumePdfController
+    generateResumePdfController,
+    deleteInterviewReportController
 }

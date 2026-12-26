@@ -414,15 +414,122 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     }
 }
 
+// ── Generating Progress Screen ───────────────────────────────────────────────
+.generating-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 1rem;
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    text-align: center;
+}
+
+.gen-steps {
+    list-style: none;
+    width: 100%;
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    text-align: left;
+}
+
+.gen-step {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: $text-muted;
+    background-color: rgba($bg-input, 0.55);
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+
+    &__icon {
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+        font-size: 0.85rem;
+    }
+
+    &--done {
+        color: #7ee787;
+        border-color: rgba(63, 185, 80, 0.3);
+        background-color: rgba(63, 185, 80, 0.08);
+    }
+
+    &--active {
+        color: $text-primary;
+        border-color: rgba($accent, 0.45);
+        background-color: rgba($accent, 0.08);
+
+        .gen-step__icon {
+            color: $accent;
+        }
+    }
+}
+
 .recent-reports {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.95rem;
     width: 100%;
     max-width: 900px;
 
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
     h2 {
         font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    }
+
+    .reports-search {
+        flex: 1;
+        min-width: 200px;
+        max-width: 300px;
+
+        input {
+            width: 100%;
+            min-height: 40px;
+            padding: 0.5rem 0.85rem;
+            background-color: $bg-card;
+            border: 1px solid $border-color;
+            border-radius: 0.5rem;
+            color: $text-primary;
+            font-family: $font-stack;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+
+            &::placeholder {
+                color: $text-muted;
+            }
+
+            &:focus {
+                border-color: $accent;
+            }
+        }
+    }
+
+    .reports-empty {
+        padding: 1.5rem;
+        text-align: center;
+        color: $text-muted;
+        font-size: 0.9rem;
+        background-color: $bg-card;
+        border: 1px dashed $border-color;
+        border-radius: 0.6rem;
     }
 
     .reports-list {
@@ -447,10 +554,73 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
                 transform: translateY(-2px);
             }
 
+            &__top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+
             h3 {
                 font-size: 0.95rem;
                 color: $text-primary;
                 line-height: 1.35;
+                word-break: break-word;
+            }
+
+            &__delete {
+                flex-shrink: 0;
+                width: 26px;
+                height: 26px;
+                border-radius: 0.35rem;
+                border: 1px solid transparent;
+                background: transparent;
+                color: $text-muted;
+                font-size: 1.15rem;
+                line-height: 1;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+
+                &:hover {
+                    color: #ff6b81;
+                    border-color: rgba(#ff6b81, 0.4);
+                    background-color: rgba(#ff6b81, 0.1);
+                }
+            }
+
+            &__confirm {
+                display: flex;
+                align-items: center;
+                gap: 0.35rem;
+                flex-shrink: 0;
+
+                button {
+                    padding: 0.2rem 0.5rem;
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                    border-radius: 0.3rem;
+                    cursor: pointer;
+                    font-family: $font-stack;
+                }
+
+                .confirm-delete-btn {
+                    background-color: #ff4d6d;
+                    border: none;
+                    color: #fff;
+                }
+
+                .cancel-delete-btn {
+                    background-color: transparent;
+                    border: 1px solid $border-color;
+                    color: $text-muted;
+
+                    &:hover {
+                        color: $text-primary;
+                    }
+                }
             }
 
             .report-meta {

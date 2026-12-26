@@ -21,6 +21,13 @@ interviewRouter.post("/", authMiddleware, upload.single("resume"), interviewCont
  */
 interviewRouter.get("/report/:interviewId", authMiddleware, interviewController.getInterviewReportByIdController)
 
+/**
+ * @route DELETE /api/interview/report/:interviewId
+ * @description delete interview report by interviewId.
+ * @access private
+ */
+interviewRouter.delete("/report/:interviewId", authMiddleware, interviewController.deleteInterviewReportController)
+
 
 /**
  * @route GET /api/interview/

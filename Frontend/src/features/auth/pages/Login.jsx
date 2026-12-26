@@ -2,9 +2,11 @@ import React, { useState } from "react"
 import { useNavigate, Link } from "react-router"
 import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
+import { useToast } from "../../../components/toast.context.jsx"
 
 const Login = () => {
     const { handleLogin } = useAuth()
+    const toast = useToast()
     const navigate = useNavigate()
 
     const [email, setEmail] = useState("")
@@ -19,6 +21,7 @@ const Login = () => {
         try {
             const result = await handleLogin({ email: email.trim(), password })
             if (result.success) {
+                toast.success(`Welcome back, ${result.user?.username || ""}!`)
                 navigate("/")
             } else {
                 setError(result.message)

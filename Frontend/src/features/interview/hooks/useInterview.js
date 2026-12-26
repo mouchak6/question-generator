@@ -1,4 +1,10 @@
-import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf } from "../services/interview.api"
+import {
+    getAllInterviewReports,
+    generateInterviewReport,
+    getInterviewReportById,
+    generateResumePdf,
+    deleteInterviewReport
+} from "../services/interview.api"
 import { useContext, useEffect } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
@@ -11,20 +17,30 @@ export const useInterview = () => {
         throw new Error("useInterview must be used within an InterviewProvider")
     }
 
-    const { loading, setLoading, report, setReport, reports, setReports } = context
+    const {
+        loading,
+        setLoading,
+        generating,
+        setGenerating,
+        report,
+        setReport,
+        reports,
+        setReports
+    } = context
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
-        setLoading(true)
+        setGenerating(true)
         try {
             const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
             setReport(response.interviewReport)
+            setReports((prev) => [response.interviewReport, ...prev.filter((r) => r._id !== response.interviewReport._id)])
             return { success: true, interviewReport: response.interviewReport }
         } catch (error) {
             console.error(error)
             const message = error.response?.data?.message || "Failed to generate interview report."
             return { success: false, message }
         } finally {
-            setLoading(false)
+            setGenerating(false)
         }
     }
 
@@ -58,6 +74,21 @@ export const useInterview = () => {
         }
     }
 
+    const deleteReport = async (id) => {
+        try {
+            await deleteInterviewReport(id)
+            setReports((prev) => prev.filter((r) => r._id !== id))
+            if (report?._id === id) {
+                setReport(null)
+            }
+            return { success: true }
+        } catch (error) {
+            console.error(error)
+            const message = error.response?.data?.message || "Failed to delete interview report."
+            return { success: false, message }
+        }
+    }
+
     const getResumePdf = async (interviewReportId) => {
         setLoading(true)
         try {
@@ -70,8 +101,11 @@ export const useInterview = () => {
             link.click()
             link.remove()
             window.URL.revokeObjectURL(url)
+            return { success: true }
         } catch (error) {
             console.error(error)
+            const message = error.response?.data?.message || "Failed to download resume PDF."
+            return { success: false, message }
         } finally {
             setLoading(false)
         }
@@ -85,5 +119,15 @@ export const useInterview = () => {
         }
     }, [interviewId])
 
-    return { loading, report, reports, generateReport, getReportById, getReports, getResumePdf }
+    return {
+        loading,
+        generating,
+        report,
+        reports,
+        generateReport,
+        getReportById,
+        getReports,
+        deleteReport,
+        getResumePdf
+    }
 }

@@ -2,9 +2,11 @@ import React, { useState } from "react"
 import { useNavigate, Link } from "react-router"
 import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
+import { useToast } from "../../../components/toast.context.jsx"
 
 const Register = () => {
     const navigate = useNavigate()
+    const toast = useToast()
     const [username, setUsername] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -30,6 +32,7 @@ const Register = () => {
                 password
             })
             if (result.success) {
+                toast.success("Account created! Welcome aboard.")
                 navigate("/")
             } else {
                 setError(result.message)
