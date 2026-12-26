@@ -204,7 +204,17 @@ const Home = () => {
                 </span>
                 <div className="home-topbar__actions">
                     {user?.username && (
-                        <span className="home-topbar__user">Hi, {user.username}</span>
+                        <span className="home-topbar__user">
+                            {user.avatar && (
+                                <img
+                                    src={user.avatar}
+                                    alt={user.username}
+                                    className="home-topbar__avatar"
+                                    referrerPolicy="no-referrer"
+                                />
+                            )}
+                            <span>Hi, {user.username}</span>
+                        </span>
                     )}
                     <button type="button" className="home-topbar__logout" onClick={onLogoutClick}>
                         Log out

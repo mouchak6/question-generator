@@ -1,4 +1,5 @@
 import crypto from "crypto"
+import { OAuth2Client } from "google-auth-library"
 import userModel from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
@@ -7,6 +8,33 @@ import { extractToken } from "../middlewares/auth.middleware.js"
 import { sendPasswordResetEmail } from "../services/email.service.js"
 
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000 // 15 minutes
+const googleClient = new OAuth2Client()
+
+const formatUserResponse = (user) => ({
+    id: user._id,
+    username: user.username,
+    email: user.email,
+    avatar: user.avatar || "",
+    authProvider: user.authProvider || "local"
+})
+
+async function generateUniqueUsername(rawName, email) {
+    const baseSource = (rawName || email.split("@")[0] || "user").trim()
+    const cleaned = baseSource.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "user"
+
+    let candidate = cleaned
+    let attempt = 0
+    while (await userModel.exists({ username: candidate })) {
+        attempt += 1
+        const suffix = crypto.randomInt(100, 9999)
+        candidate = `${cleaned.slice(0, 19)}_${suffix}`
+        if (attempt > 10) {
+            candidate = `user_${Date.now().toString(36)}`
+            break
+        }
+    }
+    return candidate
+}
 
 const isProductionEnv = () =>
     process.env.NODE_ENV === "production" || Boolean(process.env.RENDER)
@@ -74,11 +102,7 @@ async function registerUserController(req, res) {
         return res.status(201).json({
             message: "User registered successfully",
             token,
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email
-            }
+            user: formatUserResponse(user)
         })
     } catch (err) {
         console.error("Register Error:", err)
@@ -116,6 +140,12 @@ async function loginUserController(req, res) {
             })
         }
 
+        if (!user.password) {
+            return res.status(400).json({
+                message: "This account uses Google Sign-In. Please continue with Google."
+            })
+        }
+
         const isPasswordValid = await bcrypt.compare(password, user.password)
 
         if (!isPasswordValid) {
@@ -135,11 +165,7 @@ async function loginUserController(req, res) {
         return res.status(200).json({
             message: "User logged in successfully.",
             token,
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email
-            }
+            user: formatUserResponse(user)
         })
     } catch (err) {
         console.error("Login Error:", err)
@@ -193,11 +219,7 @@ async function getMeController(req, res) {
 
         return res.status(200).json({
             message: "User details fetched successfully",
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email
-            }
+            user: formatUserResponse(user)
         })
     } catch (err) {
         console.error("Get Me Error:", err)
@@ -330,12 +352,109 @@ async function resetPasswordController(req, res) {
     }
 }
 
+/**
+ * @name googleAuthController
+ * @description verify Google ID token and sign in or create user account
+ * @access public
+ */
+async function googleAuthController(req, res) {
+    try {
+        const googleClientId = process.env.GOOGLE_CLIENT_ID
+        if (!googleClientId) {
+            return res.status(503).json({
+                message: "Google Sign-In is not configured yet. Please contact the administrator."
+            })
+        }
+
+        const { credential } = req.body
+        if (!credential) {
+            return res.status(400).json({
+                message: "Google credential token is missing."
+            })
+        }
+
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: googleClientId
+        })
+
+        const payload = ticket.getPayload()
+        if (!payload || !payload.sub || !payload.email) {
+            return res.status(401).json({
+                message: "Invalid Google token."
+            })
+        }
+
+        if (!payload.email_verified) {
+            return res.status(401).json({
+                message: "Please verify your Google email address before signing in."
+            })
+        }
+
+        const googleId = payload.sub
+        const email = payload.email.trim().toLowerCase()
+        const picture = payload.picture || ""
+
+        let user = await userModel.findOne({
+            $or: [
+                { googleId },
+                { email: { $regex: `^${escapeRegex(email)}$`, $options: "i" } }
+            ]
+        })
+
+        if (user) {
+            let needsSave = false
+            if (!user.googleId) {
+                user.googleId = googleId
+                needsSave = true
+            }
+            if (!user.avatar && picture) {
+                user.avatar = picture
+                needsSave = true
+            }
+            if (needsSave) {
+                await user.save()
+            }
+        } else {
+            const username = await generateUniqueUsername(payload.name, email)
+            user = await userModel.create({
+                username,
+                email,
+                googleId,
+                avatar: picture,
+                authProvider: "google",
+                password: null
+            })
+        }
+
+        const token = jwt.sign(
+            { id: user._id, username: user.username },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        )
+
+        res.cookie("token", token, getCookieOptions())
+
+        return res.status(200).json({
+            message: "Signed in with Google successfully.",
+            token,
+            user: formatUserResponse(user)
+        })
+    } catch (err) {
+        console.error("Google Auth Error:", err)
+        return res.status(401).json({
+            message: "Google sign-in failed. Please try again."
+        })
+    }
+}
+
 export {
     registerUserController,
     loginUserController,
     logoutUserController,
     getMeController,
     forgotPasswordController,
-    resetPasswordController
+    resetPasswordController,
+    googleAuthController
 }
 

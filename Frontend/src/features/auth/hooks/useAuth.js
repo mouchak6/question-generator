@@ -1,6 +1,6 @@
 import { useContext } from "react"
 import { AuthContext } from "../auth.context"
-import { login, register, logout, forgotPassword, resetPassword } from "../services/auth.api"
+import { login, register, logout, forgotPassword, resetPassword, googleAuth } from "../services/auth.api"
 
 export const useAuth = () => {
     const context = useContext(AuthContext)
@@ -64,6 +64,17 @@ export const useAuth = () => {
         }
     }
 
+    const handleGoogleLogin = async (credential) => {
+        try {
+            const data = await googleAuth({ credential })
+            setUser(data.user)
+            return { success: true, user: data.user }
+        } catch (err) {
+            const message = err.response?.data?.message || "Google sign-in failed. Please try again."
+            return { success: false, message }
+        }
+    }
+
     return {
         user,
         loading,
@@ -71,6 +82,7 @@ export const useAuth = () => {
         handleLogin,
         handleLogout,
         handleForgotPassword,
-        handleResetPassword
+        handleResetPassword,
+        handleGoogleLogin
     }
 }

@@ -50,3 +50,13 @@ export async function resetPassword({ token, password }) {
     const response = await api.post(`/api/auth/reset-password/${encodeURIComponent(token)}`, { password })
     return response.data
 }
+
+export async function googleAuth({ credential }) {
+    const response = await api.post("/api/auth/google", { credential })
+
+    if (response.data?.token) {
+        setStoredToken(response.data.token)
+    }
+
+    return response.data
+}

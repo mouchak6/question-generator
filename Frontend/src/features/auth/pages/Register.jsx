@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router"
 import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
 import { useToast } from "../../../components/toast.context.jsx"
+import GoogleAuthButton from "../components/GoogleAuthButton.jsx"
 
 const Register = () => {
     const navigate = useNavigate()
@@ -102,6 +103,8 @@ const Register = () => {
                         {submitting ? "Creating account..." : "Register"}
                     </button>
                 </form>
+
+                <GoogleAuthButton text="signup_with" onError={setError} />
 
                 <p className="auth-footer">
                     Already have an account? <Link to="/login">Login</Link>

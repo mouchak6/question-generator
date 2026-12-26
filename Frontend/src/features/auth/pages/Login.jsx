@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router"
 import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
 import { useToast } from "../../../components/toast.context.jsx"
+import GoogleAuthButton from "../components/GoogleAuthButton.jsx"
 
 const Login = () => {
     const { handleLogin } = useAuth()
@@ -79,6 +80,8 @@ const Login = () => {
                         {submitting ? "Logging in..." : "Login"}
                     </button>
                 </form>
+
+                <GoogleAuthButton text="continue_with" onError={setError} />
 
                 <p className="auth-footer">
                     Don't have an account? <Link to="/register">Register</Link>

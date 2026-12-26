@@ -5,7 +5,8 @@ import {
     logoutUserController,
     getMeController,
     forgotPasswordController,
-    resetPasswordController
+    resetPasswordController,
+    googleAuthController
 } from "../controllers/auth.controller.js"
 import { authMiddleware } from "../middlewares/auth.middleware.js"
 
@@ -52,5 +53,12 @@ authRouter.post("/forgot-password", forgotPasswordController)
  * @access public
  */
 authRouter.post("/reset-password/:token", resetPasswordController)
+
+/**
+ * @route POST /api/auth/google
+ * @description sign in or register using a verified Google ID token
+ * @access public
+ */
+authRouter.post("/google", googleAuthController)
 
 export { authRouter }
