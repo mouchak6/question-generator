@@ -213,7 +213,7 @@ const Home = () => {
                                     referrerPolicy="no-referrer"
                                 />
                             )}
-                            <span>Hi, {user.username}</span>
+                            <span className="home-topbar__username">Hi, {user.username}</span>
                         </span>
                     )}
                     <button type="button" className="home-topbar__logout" onClick={onLogoutClick}>

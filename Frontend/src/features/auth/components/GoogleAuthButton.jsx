@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { GoogleLogin } from "@react-oauth/google"
 import { useNavigate } from "react-router"
 import { useAuth } from "../hooks/useAuth"
@@ -6,10 +6,22 @@ import { useToast } from "../../../components/toast.context.jsx"
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim()
 
+const getResponsiveButtonWidth = () => {
+    if (typeof window === "undefined") return 320
+    return Math.min(340, Math.max(220, window.innerWidth - 76))
+}
+
 const GoogleAuthButton = ({ text = "continue_with", onError }) => {
     const { handleGoogleLogin } = useAuth()
     const navigate = useNavigate()
     const toast = useToast()
+    const [buttonWidth, setButtonWidth] = useState(getResponsiveButtonWidth)
+
+    useEffect(() => {
+        const onResize = () => setButtonWidth(getResponsiveButtonWidth())
+        window.addEventListener("resize", onResize)
+        return () => window.removeEventListener("resize", onResize)
+    }, [])
 
     if (!GOOGLE_CLIENT_ID) {
         return null
@@ -53,7 +65,7 @@ const GoogleAuthButton = ({ text = "continue_with", onError }) => {
                     theme="filled_black"
                     shape="rectangular"
                     size="large"
-                    width="320"
+                    width={String(buttonWidth)}
                 />
             </div>
         </div>
