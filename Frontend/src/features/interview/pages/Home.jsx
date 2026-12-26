@@ -1,12 +1,14 @@
 import React, { useState, useRef } from "react"
 import "../style/home.scss"
 import { useInterview } from "../hooks/useInterview.js"
+import { useAuth } from "../../auth/hooks/useAuth.js"
 import { useNavigate } from "react-router"
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
 const Home = () => {
     const { loading, generateReport, reports } = useInterview()
+    const { user, handleLogout } = useAuth()
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
     const [resumeFile, setResumeFile] = useState(null)
@@ -15,6 +17,11 @@ const Home = () => {
     const resumeInputRef = useRef(null)
 
     const navigate = useNavigate()
+
+    const onLogoutClick = async () => {
+        await handleLogout()
+        navigate("/login")
+    }
 
     const validateAndSetFile = (file) => {
         if (!file) return
@@ -101,6 +108,21 @@ const Home = () => {
 
     return (
         <div className="home-page">
+            {/* Top Bar */}
+            <nav className="home-topbar">
+                <span className="home-topbar__brand">
+                    Interview <span className="highlight">AI</span>
+                </span>
+                <div className="home-topbar__actions">
+                    {user?.username && (
+                        <span className="home-topbar__user">Hi, {user.username}</span>
+                    )}
+                    <button type="button" className="home-topbar__logout" onClick={onLogoutClick}>
+                        Log out
+                    </button>
+                </div>
+            </nav>
+
             {/* Page Header */}
             <header className="page-header">
                 <h1>Create Your Custom <span className="highlight">Interview Plan</span></h1>

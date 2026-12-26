@@ -1,20 +1,40 @@
-.button{
-
+.button {
     border: none;
     outline: none;
     padding-inline: 1.5rem;
     padding-block: 0.75rem;
-    border-radius: 1rem;
+    border-radius: 0.6rem;
     cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    transition: opacity 0.2s ease, transform 0.1s ease, background-color 0.2s ease;
 
-    transition: all 0.3s ease-in-out;
+    &.primary-button {
+        background-color: #ff2d78;
+        color: #ffffff;
 
-    &.primary-button{
-        background-color: #e1034d;
-        color: white;
+        &:hover:not(:disabled) {
+            opacity: 0.92;
+        }
     }
 
-    &:active{
-        transform: scale(0.9);
+    &:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #ff6b9d;
+        outline-offset: 2px;
     }
 }

@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // ── Shared Variables (mirrors home.scss theme) ────────────────────────────────
 $bg-page: #0d1117;
 $bg-card: #161b22;
@@ -13,10 +15,6 @@ $font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, s
 $severity-high: #ff4d4d;
 $severity-medium: #f5a623;
 $severity-low: #3fb950;
-
-*::-webkit-scrollbar {
-    display: none;
-}
 
 // ── Page Shell ────────────────────────────────────────────────────────────────
 .interview-page {
@@ -41,6 +39,7 @@ $severity-low: #3fb950;
     border: 1px solid $border-color;
     border-radius: 1rem;
     justify-content: space-between;
+    overflow: hidden;
 }
 
 .interview-divider {
@@ -51,16 +50,37 @@ $severity-low: #3fb950;
 
 // ── Left Nav ─────────────────────────────────────────────────────────────────
 .interview-nav {
-    width: 220px;
+    width: 230px;
     flex-shrink: 0;
-    padding: 1.75rem 1rem;
+    padding: 1.5rem 1rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.25rem;
+    gap: 1.25rem;
 
+    .nav-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
 
+    &__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: $text-muted;
+        text-decoration: none;
+        padding: 0.35rem 0.75rem 0.75rem;
+        margin-bottom: 0.25rem;
+        border-bottom: 1px solid $border-color;
+        transition: color 0.15s;
 
+        &:hover {
+            color: $text-primary;
+        }
+    }
 
     &__label {
         font-size: 0.7rem;
@@ -69,7 +89,13 @@ $severity-low: #3fb950;
         letter-spacing: 0.08em;
         color: $text-muted;
         padding: 0 0.75rem;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.35rem;
+    }
+
+    &__items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
     }
 
     &__item {
@@ -86,6 +112,7 @@ $severity-low: #3fb950;
         font-size: 0.875rem;
         cursor: pointer;
         text-align: left;
+        white-space: nowrap;
         transition: background-color 0.15s, color 0.15s;
 
         &:hover {
@@ -108,24 +135,21 @@ $severity-low: #3fb950;
         align-items: center;
         flex-shrink: 0;
     }
+
+    &__download {
+        width: 100%;
+        font-size: 0.85rem;
+        padding-inline: 1rem;
+    }
 }
 
 // ── Center Content ────────────────────────────────────────────────────────────
 .interview-content {
     flex: 1;
-    padding: 1.75rem 2rem;
+    min-width: 0;
+    padding: 1.75rem 2rem 4rem;
     overflow-y: auto;
-    min-height: initial;
     max-height: calc(100vh - 3rem);
-    padding-bottom: 5rem;
-    align-items: flex-start;
-
-
-
-
-
-
-
 
     section {
         min-height: 100%;
@@ -135,13 +159,14 @@ $severity-low: #3fb950;
 .content-header {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.65rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid $border-color;
 
     h2 {
-        font-size: 1.1rem;
+        font-size: clamp(1rem, 2.5vw, 1.15rem);
         font-weight: 700;
         color: $text-primary;
         margin: 0;
@@ -172,7 +197,7 @@ $severity-low: #3fb950;
     transition: border-color 0.2s;
 
     &:hover {
-        border-color: lighten($border-color, 8%);
+        border-color: color.adjust($border-color, $lightness: 8%);
     }
 
     &__header {
@@ -203,6 +228,7 @@ $severity-low: #3fb950;
         font-weight: 500;
         color: $text-primary;
         line-height: 1.5;
+        word-break: break-word;
     }
 
     &__chevron {
@@ -218,12 +244,11 @@ $severity-low: #3fb950;
     }
 
     &__body {
-        padding: 0 1rem 1rem;
+        padding: 0.75rem 1rem 1rem;
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
         border-top: 1px solid $border-color;
-        padding-top: 0.75rem;
     }
 
     &__section {
@@ -233,9 +258,10 @@ $severity-low: #3fb950;
 
         p {
             margin: 0;
-            font-size: 0.835rem;
-            color: lighten($text-muted, 15%);
+            font-size: 0.84rem;
+            color: color.adjust($text-muted, $lightness: 18%);
             line-height: 1.6;
+            word-break: break-word;
         }
     }
 
@@ -269,11 +295,10 @@ $severity-low: #3fb950;
     gap: 0;
     position: relative;
 
-    // vertical timeline line
     &::before {
         content: '';
         position: absolute;
-        left: 28px;
+        left: 20px;
         top: 0;
         bottom: 0;
         width: 2px;
@@ -286,14 +311,13 @@ $severity-low: #3fb950;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.75rem 0 0.75rem 3.5rem;
+    padding: 0.75rem 0 0.75rem 3rem;
     position: relative;
 
-    // dot on timeline
     &::before {
         content: '';
         position: absolute;
-        left: 21px;
+        left: 13px;
         top: 1.05rem;
         width: 14px;
         height: 14px;
@@ -305,7 +329,8 @@ $severity-low: #3fb950;
     &__header {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
 
     &__badge {
@@ -338,7 +363,7 @@ $severity-low: #3fb950;
             align-items: flex-start;
             gap: 0.5rem;
             font-size: 0.845rem;
-            color: lighten($text-muted, 12%);
+            color: color.adjust($text-muted, $lightness: 15%);
             line-height: 1.5;
         }
     }
@@ -423,9 +448,21 @@ $severity-low: #3fb950;
 
     &__sub {
         margin: 0;
-        font-size: 0.75rem;
-        color: $severity-low;
+        font-size: 0.78rem;
         text-align: center;
+        color: $severity-low;
+
+        &.score--high {
+            color: $severity-low;
+        }
+
+        &.score--mid {
+            color: $severity-medium;
+        }
+
+        &.score--low {
+            color: $severity-high;
+        }
     }
 }
 
@@ -475,5 +512,158 @@ $severity-low: #3fb950;
         color: $severity-low;
         background-color: rgba($severity-low, 0.1);
         border-color: rgba($severity-low, 0.25);
+    }
+}
+
+// ── Responsive Breakpoints ───────────────────────────────────────────────────
+@media (max-width: 1024px) {
+    .interview-page {
+        padding: 1rem;
+    }
+
+    .interview-layout {
+        flex-direction: column;
+    }
+
+    .interview-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .interview-nav {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        order: 1;
+
+        .nav-content {
+            flex: 1;
+            min-width: 0;
+            gap: 0.5rem;
+        }
+
+        &__back {
+            border-bottom: none;
+            padding: 0;
+            margin-bottom: 0;
+            width: fit-content;
+        }
+
+        &__label {
+            display: none;
+        }
+
+        &__items {
+            flex-direction: row;
+            overflow-x: auto;
+            gap: 0.4rem;
+            padding-bottom: 0.15rem;
+        }
+
+        &__item {
+            width: auto;
+            flex-shrink: 0;
+            padding: 0.55rem 0.85rem;
+        }
+
+        &__download {
+            width: auto;
+            flex-shrink: 0;
+        }
+    }
+
+    .interview-sidebar {
+        width: 100%;
+        order: 2;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding: 1.15rem 1.25rem;
+    }
+
+    .sidebar-divider {
+        width: 1px;
+        height: auto;
+        align-self: stretch;
+    }
+
+    .match-score {
+        flex-shrink: 0;
+
+        &__label {
+            align-self: center;
+        }
+    }
+
+    .skill-gaps {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .interview-content {
+        order: 3;
+        max-height: none;
+        overflow-y: visible;
+        padding: 1.5rem 1.25rem 2.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .interview-page {
+        padding: 0.65rem;
+    }
+
+    .interview-layout {
+        border-radius: 0.75rem;
+    }
+
+    .interview-nav {
+        padding: 0.9rem;
+        flex-direction: column;
+        align-items: stretch;
+
+        &__download {
+            width: 100%;
+        }
+    }
+
+    .interview-sidebar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+        gap: 1rem;
+    }
+
+    .sidebar-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .interview-content {
+        padding: 1.15rem 0.9rem 2rem;
+    }
+
+    .q-card__header {
+        padding: 0.8rem;
+        gap: 0.6rem;
+    }
+
+    .q-card__body {
+        padding: 0.75rem 0.8rem 0.9rem;
+    }
+
+    .roadmap-list::before {
+        left: 14px;
+    }
+
+    .roadmap-day {
+        padding-left: 2.35rem;
+
+        &::before {
+            left: 7px;
+        }
     }
 }

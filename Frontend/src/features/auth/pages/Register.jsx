@@ -9,29 +9,50 @@ const Register = () => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
+    const [submitting, setSubmitting] = useState(false)
 
-    const { loading, handleRegister } = useAuth()
+    const { handleRegister } = useAuth()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError("")
-        const result = await handleRegister({ username, email, password })
-        if (result.success) {
-            navigate("/")
-        } else {
-            setError(result.message)
+
+        if (password.length < 6) {
+            setError("Password must be at least 6 characters long.")
+            return
+        }
+
+        setSubmitting(true)
+        try {
+            const result = await handleRegister({
+                username: username.trim(),
+                email: email.trim(),
+                password
+            })
+            if (result.success) {
+                navigate("/")
+            } else {
+                setError(result.message)
+            }
+        } finally {
+            setSubmitting(false)
         }
     }
 
-    if (loading) {
-        return (<main><h1>Loading...</h1></main>)
-    }
-
     return (
-        <main>
+        <main className="auth-page">
             <div className="form-container">
-                <h1>Register</h1>
-                {error && <p style={{ color: "#ff6b81", fontSize: "0.9rem" }}>{error}</p>}
+                <div className="auth-header">
+                    <h1>Create <span className="highlight">account</span></h1>
+                    <p className="auth-subtitle">Start generating personalized interview strategies.</p>
+                </div>
+
+                {error && (
+                    <div className="auth-alert auth-alert--error" role="alert">
+                        {error}
+                    </div>
+                )}
+
                 <form onSubmit={handleSubmit}>
                     <div className="input-group">
                         <label htmlFor="username">Username</label>
@@ -41,6 +62,7 @@ const Register = () => {
                             type="text"
                             id="username"
                             name="username"
+                            autoComplete="username"
                             placeholder="Enter username"
                             required
                         />
@@ -53,6 +75,7 @@ const Register = () => {
                             type="email"
                             id="email"
                             name="email"
+                            autoComplete="email"
                             placeholder="Enter email address"
                             required
                         />
@@ -65,15 +88,21 @@ const Register = () => {
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Enter password"
+                            autoComplete="new-password"
+                            placeholder="At least 6 characters"
+                            minLength={6}
                             required
                         />
                     </div>
 
-                    <button className="button primary-button" type="submit">Register</button>
+                    <button className="button primary-button auth-submit" type="submit" disabled={submitting}>
+                        {submitting ? "Creating account..." : "Register"}
+                    </button>
                 </form>
 
-                <p>Already have an account? <Link to={"/login"}>Login</Link></p>
+                <p className="auth-footer">
+                    Already have an account? <Link to="/login">Login</Link>
+                </p>
             </div>
         </main>
     )
