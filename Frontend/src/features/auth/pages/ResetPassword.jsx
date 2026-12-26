@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
+import PasswordInput from "../components/PasswordInput.jsx"
 
 const ResetPassword = () => {
     const { token } = useParams()
@@ -75,10 +76,9 @@ const ResetPassword = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="input-group">
                             <label htmlFor="password">New password</label>
-                            <input
+                            <PasswordInput
                                 value={password}
                                 onChange={(e) => { setPassword(e.target.value) }}
-                                type="password"
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
@@ -90,10 +90,9 @@ const ResetPassword = () => {
 
                         <div className="input-group">
                             <label htmlFor="confirmPassword">Confirm new password</label>
-                            <input
+                            <PasswordInput
                                 value={confirmPassword}
                                 onChange={(e) => { setConfirmPassword(e.target.value) }}
-                                type="password"
                                 id="confirmPassword"
                                 name="confirmPassword"
                                 autoComplete="new-password"

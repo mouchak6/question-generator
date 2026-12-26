@@ -4,6 +4,7 @@ import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
 import { useToast } from "../../../components/toast.context.jsx"
 import GoogleAuthButton from "../components/GoogleAuthButton.jsx"
+import PasswordInput from "../components/PasswordInput.jsx"
 
 const Login = () => {
     const { handleLogin } = useAuth()
@@ -65,10 +66,9 @@ const Login = () => {
                             <label htmlFor="password">Password</label>
                             <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
                         </div>
-                        <input
+                        <PasswordInput
                             value={password}
                             onChange={(e) => { setPassword(e.target.value) }}
-                            type="password"
                             id="password"
                             name="password"
                             autoComplete="current-password"

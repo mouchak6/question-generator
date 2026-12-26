@@ -4,6 +4,7 @@ import "../auth.form.scss"
 import { useAuth } from "../hooks/useAuth"
 import { useToast } from "../../../components/toast.context.jsx"
 import GoogleAuthButton from "../components/GoogleAuthButton.jsx"
+import PasswordInput from "../components/PasswordInput.jsx"
 
 const Register = () => {
     const navigate = useNavigate()
@@ -86,10 +87,9 @@ const Register = () => {
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
-                        <input
+                        <PasswordInput
                             value={password}
                             onChange={(e) => { setPassword(e.target.value) }}
-                            type="password"
                             id="password"
                             name="password"
                             autoComplete="new-password"
